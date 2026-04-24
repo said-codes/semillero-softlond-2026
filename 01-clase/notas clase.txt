@@ -1,0 +1,3 @@
+desacoplar
+base de datos cualquiera
+ide: vscode, o alguna mejor

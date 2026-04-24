@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POO en Java</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink-900: #1a1f36;
+            --ink-700: #394060;
+            --sea-600: #0c7a7f;
+            --sea-500: #13a3aa;
+            --sun-500: #f5a524;
+            --leaf-500: #2ea66a;
+            --danger-500: #d64545;
+            --paper: #f8f6f1;
+            --card: #fffef9;
+            --line: #ddd8ca;
+            --mono: "IBM Plex Mono", monospace;
+            --sans: "Sora", sans-serif;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --shadow-soft: 0 20px 45px -30px rgba(26, 31, 54, 0.45);
+            --shadow-card: 0 16px 30px -26px rgba(18, 30, 58, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--sans);
+            color: var(--ink-700);
+            background:
+                radial-gradient(circle at 90% 10%, rgba(19, 163, 170, 0.18), transparent 28%),
+                radial-gradient(circle at 10% 12%, rgba(245, 165, 36, 0.14), transparent 24%),
+                linear-gradient(180deg, #fefcf7 0%, var(--paper) 100%);
+            line-height: 1.75;
+        }
+
+        .wrapper {
+            width: min(1120px, calc(100% - 32px));
+            margin: 28px auto 60px;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 44px;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, #15233f 0%, #244678 52%, #1e6980 100%);
+            color: #eef3ff;
+            box-shadow: var(--shadow-soft);
+            animation: rise 0.65s ease-out;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            right: -60px;
+            top: -52px;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: rgba(245, 165, 36, 0.2);
+            filter: blur(4px);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 3vw, 2.7rem);
+            letter-spacing: -0.03em;
+            color: #ffffff;
+        }
+
+        .hero p {
+            margin: 14px 0 0;
+            max-width: 760px;
+            color: #dce7ff;
+        }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .pill {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #f7fbff;
+            background: rgba(255, 255, 255, 0.11);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .section {
+            margin-top: 22px;
+            padding: 30px;
+            border-radius: var(--radius-lg);
+            background: var(--card);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-card);
+            animation: rise 0.75s ease both;
+        }
+
+        .section:nth-of-type(2) { animation-delay: 0.05s; }
+        .section:nth-of-type(3) { animation-delay: 0.1s; }
+        .section:nth-of-type(4) { animation-delay: 0.15s; }
+
+        h2 {
+            margin: 0 0 14px;
+            color: var(--ink-900);
+            font-size: clamp(1.35rem, 2.2vw, 2rem);
+            letter-spacing: -0.02em;
+        }
+
+        h3 {
+            margin: 28px 0 10px;
+            color: #164e63;
+            font-size: 1.2rem;
+        }
+
+        p {
+            margin: 10px 0;
+        }
+
+        .timeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .timeline article {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 14px;
+        }
+
+        .time {
+            display: inline-block;
+            margin-bottom: 6px;
+            font-size: 0.86rem;
+            font-family: var(--mono);
+            color: #0a6b71;
+            font-weight: 500;
+        }
+
+        .key-points {
+            margin: 12px 0 2px;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .key-points li {
+            margin: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .key-points li::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--sea-500);
+            position: absolute;
+            top: 10px;
+            left: 0;
+            box-shadow: 0 0 0 4px rgba(19, 163, 170, 0.18);
+        }
+
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .concept {
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            background: #fffefa;
+        }
+
+        .concept h4 {
+            margin: 0 0 8px;
+            color: var(--ink-900);
+        }
+
+        .pillar-definitions {
+            margin-top: 16px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .pillar-definitions article {
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            background: #fff;
+            padding: 12px 14px;
+        }
+
+        .pillar-definitions h5 {
+            margin: 0 0 6px;
+            color: var(--ink-900);
+            font-size: 0.98rem;
+        }
+
+        .pillar-definitions p {
+            margin: 0;
+            color: #43506e;
+        }
+
+        .note {
+            margin: 14px 0;
+            border-left: 4px solid var(--sun-500);
+            background: #fff9ec;
+            padding: 12px 14px;
+            border-radius: 8px;
+            color: #74510e;
+        }
+
+        .sequence {
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            background: #fcfbf6;
+            padding: 18px;
+            margin-top: 14px;
+        }
+
+        .step {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed #cbc4b5;
+        }
+
+        .step:first-child {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: 0;
+        }
+
+        .step b {
+            color: var(--ink-900);
+        }
+
+        pre {
+            margin: 12px 0 0;
+            background: #1f2430;
+            color: #f4f7ff;
+            border-radius: 10px;
+            padding: 16px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            border: 1px solid #384057;
+            font-family: var(--mono);
+        }
+
+        code {
+            font-family: var(--mono);
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .tag {
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            border: 1px solid;
+        }
+
+        .tag.ok {
+            color: #0e5d3b;
+            background: #e9f8f0;
+            border-color: #b7e6cc;
+        }
+
+        .tag.warn {
+            color: #7a4c0b;
+            background: #fff4de;
+            border-color: #ffd8a3;
+        }
+
+        .tag.stop {
+            color: #7f2323;
+            background: #ffeaea;
+            border-color: #f5b6b6;
+        }
+
+        .exercise-list {
+            margin-top: 12px;
+            padding-left: 0;
+            list-style: none;
+            counter-reset: task;
+        }
+
+        .exercise-list li {
+            counter-increment: task;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 48px;
+        }
+
+        .exercise-list li::before {
+            content: counter(task);
+            position: absolute;
+            left: 14px;
+            top: 14px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--sea-600);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 16px;
+            color: #53607f;
+            font-size: 0.88rem;
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 760px) {
+            .wrapper {
+                width: calc(100% - 20px);
+                margin-top: 16px;
+            }
+
+            .hero,
+            .section {
+                padding: 20px;
+            }
+
+            pre {
+                font-size: 0.82rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="wrapper">
+        <header class="hero">
+            <h1>POO en Java</h1>
+            <p>
+                4 pilares de la Programación Orientada a Objetos,
+                uso correcto de constructores e inyección de dependencias. Todo se explica con un mismo caso
+                real para no perder el hilo: un sistema de pedidos para una cafetería.
+            </p>
+            <div class="meta">
+                <span class="pill">Lenguaje: Java 17+</span>
+            </div>
+        </header>
+
+        <section class="section" id="pilares">
+            <h2>Los 4 Pilares de la POO (caso: Cafetería)</h2>
+            <p>
+                Caso consecutivo: un cliente crea un pedido, agrega productos, el sistema calcula total
+                y finalmente guarda el pedido en un repositorio. Cada pilar aparece en un punto natural del flujo.
+            </p>
+
+            <div class="concept-grid">
+                <article class="concept">
+                    <h4>1) Encapsulación</h4>
+                    <p>El estado interno no se expone de forma insegura. El objeto protege sus reglas.</p>
+                </article>
+                <article class="concept">
+                    <h4>2) Abstracción</h4>
+                    <p>Nos enfocamos en qué hace el objeto, no en detalles irrelevantes para el consumidor.</p>
+                </article>
+                <article class="concept">
+                    <h4>3) Herencia</h4>
+                    <p>Compartimos comportamiento cuando existe una relación natural "es-un".</p>
+                </article>
+                <article class="concept">
+                    <h4>4) Polimorfismo</h4>
+                    <p>Trabajamos contra tipos base o interfaces para cambiar implementaciones sin romper código.</p>
+                </article>
+            </div>
+
+            <h3>Definición Teórica de Cada Pilar</h3>
+            <div class="pillar-definitions">
+                <article>
+                    <h5>Encapsulación</h5>
+                    <p>Consiste en ocultar el estado interno del objeto y permitir cambios solo mediante operaciones válidas. Objetivo: proteger consistencia.</p>
+                </article>
+                <article>
+                    <h5>Abstracción</h5>
+                    <p>Consiste en exponer únicamente lo esencial de un concepto y ocultar detalles de implementación. Objetivo: reducir complejidad accidental.</p>
+                </article>
+                <article>
+                    <h5>Herencia</h5>
+                    <p>Consiste en especializar una clase base para reutilizar comportamiento común cuando existe una relación natural de tipo es-un.</p>
+                </article>
+                <article>
+                    <h5>Polimorfismo</h5>
+                    <p>Consiste en tratar distintos objetos bajo un mismo tipo abstracto, permitiendo cambiar implementaciones sin alterar al consumidor.</p>
+                </article>
+            </div>
+
+            <div class="sequence">
+                <div class="step">
+                    <b>Paso A - Encapsulación:</b> teóricamente, el objeto controla su estado y evita modificaciones externas inconsistentes.
+                    En el ejemplo, <code>Pedido</code> no expone su lista y valida cada inserción.
+                    <pre><code>public class Pedido {
+    private final List&lt;ItemPedido&gt; items = new ArrayList&lt;&gt;();
+
+    public void agregarItem(ItemPedido item) {
+        if (item == null) {
+            throw new IllegalArgumentException("El item no puede ser null");
+        }
+        items.add(item);
+    }
+
+    public BigDecimal calcularTotal() {
+        return items.stream()
+            .map(ItemPedido::subtotal)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+}</code></pre>
+                </div>
+
+                <div class="step">
+                    <b>Paso B - Abstracción:</b> teóricamente, definimos el que debe hacer un objeto, sin forzar como lo hace.
+                    En el ejemplo, la interfaz representa el contrato mínimo para vender un producto.
+                    <pre><code>public interface Vendible {
+    String nombre();
+    BigDecimal precioBase();
+}</code></pre>
+                </div>
+
+                <div class="step">
+                    <b>Paso C - Herencia:</b> teóricamente, una subclase reutiliza y especializa una clase base cuando existe un modelo natural de dominio.
+                    En el ejemplo, <code>Cafe</code> hereda de <code>Bebida</code> porque cafe es una bebida.
+                    <pre><code>public abstract class Bebida implements Vendible {
+    private final String nombre;
+    private final BigDecimal precioBase;
+
+    protected Bebida(String nombre, BigDecimal precioBase) {
+        this.nombre = nombre;
+        this.precioBase = precioBase;
+    }
+
+    @Override
+    public String nombre() {
+        return nombre;
+    }
+
+    @Override
+    public BigDecimal precioBase() {
+        return precioBase;
+    }
+}
+
+public class Cafe extends Bebida {
+    public Cafe() {
+        super("Cafe Americano", new BigDecimal("2.50"));
+    }
+}</code></pre>
+                </div>
+
+                <div class="step">
+                    <b>Paso D - Polimorfismo:</b> teóricamente, el cliente del objeto depende de un tipo abstracto y no de implementaciones concretas.
+                    En el ejemplo, <code>ItemPedido</code> recibe cualquier <code>Vendible</code> sin cambiar su logica.
+                    <pre><code>public class ItemPedido {
+    private final Vendible producto;
+    private final int cantidad;
+
+    public ItemPedido(Vendible producto, int cantidad) {
+        if (producto == null || cantidad &lt;= 0) {
+            throw new IllegalArgumentException("Datos invalidos en ItemPedido");
+        }
+        this.producto = producto;
+        this.cantidad = cantidad;
+    }
+
+    public BigDecimal subtotal() {
+        return producto.precioBase().multiply(BigDecimal.valueOf(cantidad));
+    }
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="constructores">
+            <h2>Constructores: Crear Objetos Validos desde el Inicio</h2>
+            <p>
+                Constructor no es solo "asignar valores". Es el lugar para proteger invariantes:
+                un objeto debe nacer en estado correcto o no nacer.
+            </p>
+            <ul class="key-points">
+                <li>Inyecta dependencias obligatorias por constructor.</li>
+                <li>Valida nulos, rangos y reglas de negocio al crear la instancia.</li>
+                <li>Evita constructores vacíos en clases de dominio crítico.</li>
+            </ul>
+
+            <pre><code>public class Cliente {
+    private final String nombre;
+    private final String correo;
+
+    public Cliente(String nombre, String correo) {
+        if (nombre == null || nombre.isBlank()) {
+            throw new IllegalArgumentException("Nombre obligatorio");
+        }
+        if (correo == null || !correo.contains("@")) {
+            throw new IllegalArgumentException("Correo invalido");
+        }
+        this.nombre = nombre;
+        this.correo = correo;
+    }
+}</code></pre>
+
+            <div class="badge-row">
+                <span class="tag ok">BUENA PRACTICA: estado consistente</span>
+                <span class="tag warn">ATENCION: evita objetos a medio construir</span>
+                <span class="tag stop">ERROR COMUN: usar setters para datos criticos</span>
+            </div>
+        </section>
+
+        <section class="section" id="inyeccion">
+            <h2>Inyección de Dependencias: Base para Arquitectura Limpia</h2>
+            <p>
+                Necesitamos guardar pedidos, pero la lógica de negocio no debe depender de MySQL, archivos o APIs.
+                La solución es depender de una abstracción.
+            </p>
+
+            <pre><code>public interface RepositorioPedidos {
+    void guardar(Pedido pedido);
+}
+
+public class ServicioPedidos {
+    private final RepositorioPedidos repositorio;
+
+    public ServicioPedidos(RepositorioPedidos repositorio) {
+        if (repositorio == null) {
+            throw new IllegalArgumentException("Repositorio obligatorio");
+        }
+        this.repositorio = repositorio;
+    }
+
+    public void registrar(Pedido pedido) {
+        if (pedido == null) {
+            throw new IllegalArgumentException("Pedido obligatorio");
+        }
+        repositorio.guardar(pedido);
+    }
+}
+
+public class RepositorioPedidosMemoria implements RepositorioPedidos {
+    private final List&lt;Pedido&gt; data = new ArrayList&lt;&gt;();
+
+    @Override
+    public void guardar(Pedido pedido) {
+        data.add(pedido);
+    }
+}</code></pre>
+
+            <p>
+                Consecuencia directa: puedes reemplazar <code>RepositorioPedidosMemoria</code> por
+                <code>RepositorioPedidosMySQL</code> sin tocar <code>ServicioPedidos</code>.
+                Esto es desacoplamiento real.
+            </p>
+        </section>
+
+        <section class="section" id="tareas">
+            <h2>Tareas de Consolidación </h2>
+            <p>Las 3 tareas cubren pilares POO, constructores e inyección. Tiempo estimado total: 90 a 120 min fuera de clase.</p>
+            <ol class="exercise-list">
+                <li>
+                    <strong>Extender el dominio con descuentos por tipo de cliente.</strong>
+                    Crea <code>ClienteRegular</code> y <code>ClientePremium</code> aplicando herencia/polimorfismo.
+                    El total del pedido debe cambiar según reglas de descuento sin modificar la clase <code>Pedido</code>.
+                </li>
+                <li>
+                    <strong>Agregar validaciones de constructor y pruebas unitarias.</strong>
+                    Refuerza constructores de <code>Pedido</code>, <code>ItemPedido</code> y <code>Cliente</code>.
+                    Escribe tests para casos válidos e inválidos (nulos, cantidades negativas, correo incorrecto).
+                </li>
+                <li>
+                    <strong>Crear nuevo adaptador de persistencia.</strong>
+                    Implementa <code>RepositorioPedidosArchivo</code> (guardar en texto o JSON) y conéctalo por inyección.
+                    Demuestra que <code>ServicioPedidos</code> funciona igual cambiando solo la implementación inyectada.
+                </li>
+            </ol>
+        </section>
+
+        <footer>
+            <p>Meta final: entender POO como diseño de responsabilidades y no solo como sintaxis.</p>
+        </footer>
+    </main>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Principios SOLID en Java</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink-900: #1a1f36;
+            --ink-700: #394060;
+            --sea-600: #0c7a7f;
+            --sea-500: #13a3aa;
+            --sun-500: #f5a524;
+            --leaf-500: #2ea66a;
+            --danger-500: #d64545;
+            --paper: #f8f6f1;
+            --card: #fffef9;
+            --line: #ddd8ca;
+            --mono: "IBM Plex Mono", monospace;
+            --sans: "Sora", sans-serif;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --shadow-soft: 0 20px 45px -30px rgba(26, 31, 54, 0.45);
+            --shadow-card: 0 16px 30px -26px rgba(18, 30, 58, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--sans);
+            color: var(--ink-700);
+            background:
+                radial-gradient(circle at 90% 10%, rgba(19, 163, 170, 0.18), transparent 28%),
+                radial-gradient(circle at 10% 12%, rgba(245, 165, 36, 0.14), transparent 24%),
+                linear-gradient(180deg, #fefcf7 0%, var(--paper) 100%);
+            line-height: 1.75;
+        }
+
+        .wrapper {
+            width: min(1120px, calc(100% - 32px));
+            margin: 28px auto 60px;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 44px;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, #15233f 0%, #244678 52%, #1e6980 100%);
+            color: #eef3ff;
+            box-shadow: var(--shadow-soft);
+            animation: rise 0.65s ease-out;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            right: -60px;
+            top: -52px;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: rgba(245, 165, 36, 0.2);
+            filter: blur(4px);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 3vw, 2.7rem);
+            letter-spacing: -0.03em;
+            color: #ffffff;
+        }
+
+        .hero p {
+            margin: 14px 0 0;
+            max-width: 760px;
+            color: #dce7ff;
+        }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .pill {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #f7fbff;
+            background: rgba(255, 255, 255, 0.11);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .section {
+            margin-top: 22px;
+            padding: 30px;
+            border-radius: var(--radius-lg);
+            background: var(--card);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-card);
+            animation: rise 0.75s ease both;
+        }
+
+        .section:nth-of-type(2) { animation-delay: 0.05s; }
+        .section:nth-of-type(3) { animation-delay: 0.1s; }
+        .section:nth-of-type(4) { animation-delay: 0.15s; }
+
+        h2 {
+            margin: 0 0 14px;
+            color: var(--ink-900);
+            font-size: clamp(1.35rem, 2.2vw, 2rem);
+            letter-spacing: -0.02em;
+        }
+        
+        .solid-letter {
+            color: var(--sea-500);
+            font-size: clamp(1.8rem, 3vw, 2.5rem);
+            margin-right: 8px;
+        }
+
+        h3 {
+            margin: 28px 0 10px;
+            color: #164e63;
+            font-size: 1.2rem;
+        }
+
+        p {
+            margin: 10px 0;
+        }
+
+        .key-points {
+            margin: 12px 0 2px;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .key-points li {
+            margin: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .key-points li::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--sea-500);
+            position: absolute;
+            top: 10px;
+            left: 0;
+            box-shadow: 0 0 0 4px rgba(19, 163, 170, 0.18);
+        }
+
+        .sequence {
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            background: #fcfbf6;
+            padding: 18px;
+            margin-top: 14px;
+        }
+
+        .step {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed #cbc4b5;
+        }
+
+        .step:first-child {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: 0;
+        }
+
+        .step b {
+            color: var(--ink-900);
+        }
+
+        pre {
+            margin: 12px 0 0;
+            background: #1f2430;
+            color: #f4f7ff;
+            border-radius: 10px;
+            padding: 16px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            border: 1px solid #384057;
+            font-family: var(--mono);
+        }
+
+        code {
+            font-family: var(--mono);
+        }
+        
+        .note {
+            margin: 14px 0;
+            border-left: 4px solid var(--sun-500);
+            background: #fff9ec;
+            padding: 12px 14px;
+            border-radius: 8px;
+            color: #74510e;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 16px;
+            color: #53607f;
+            font-size: 0.88rem;
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 760px) {
+            .wrapper {
+                width: calc(100% - 20px);
+                margin-top: 16px;
+            }
+
+            .hero,
+            .section {
+                padding: 20px;
+            }
+
+            pre {
+                font-size: 0.82rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="wrapper">
+        <header class="hero">
+            <h1>Principios SOLID</h1>
+            <p>
+                Los 5 principios clave para diseñar software escalable, fácil de mantener y resistente a los cambios. 
+                Utilizaremos como base el sistema de la Cafetería previamente diseñado para analizarlos uno por uno.
+            </p>
+            <div class="meta">
+                <span class="pill">Diseño de Software</span>
+                <span class="pill">Buenas Prácticas</span>
+            </div>
+        </header>
+
+        <section class="section" id="srp">
+            <h2><span class="solid-letter">S</span>ingle Responsibility Principle</h2>
+            <h3>Principio de Responsabilidad Única</h3>
+            <p>
+                <strong>Definición:</strong> Una clase debe tener una y solo una razón para cambiar. Esto significa que una clase debe encargarse únicamente de resolver una parte específica de la lógica del negocio.
+            </p>
+            
+            <div class="sequence">
+                <div class="step">
+                    <b>Cómo lo aplicamos en la Cafetería:</b>
+                    <ul class="key-points">
+                        <li><code>Pedido</code>: Su única responsabilidad es administrar y validar una lista de ítems, y saber cuál es el subtotal. No sabe absolutamente nada sobre bases de datos o cómo se guarda la información.</li>
+                        <li><code>RepositorioPedidosMemoria</code>: Su única responsabilidad es gestionar el guardado y la recuperación de información en la memoria. No suma totales ni aplica reglas de negocio.</li>
+                        <li><code>ServicioPedidos</code>: Actúa como el orquestador principal.</li>
+                    </ul>
+                </div>
+                <div class="step">
+                    <b>Beneficio obtenido:</b> Si mañana el Estado anuncia un cambio en cómo se calculan los impuestos para la venta de alimentos, sabrás exactamente que debes modificar la clase encargada de cálculos y precios, sin temor a romper accidentalmente la forma en la que los pedidos se guardan en la base de datos.
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="ocp">
+            <h2><span class="solid-letter">O</span>pen/Closed Principle</h2>
+            <h3>Principio de Abierto/Cerrado</h3>
+            <p>
+                <strong>Definición:</strong> Las entidades (clases, módulos, funciones) deben estar abiertas para su extensión, pero cerradas para su modificación. Debes poder agregar nuevo comportamiento sin tocar el código existente.
+            </p>
+            
+            <div class="sequence">
+                <div class="step">
+                    <b>Cómo lo aplicamos en la Cafetería:</b>
+                    <p>En el diseño base introdujimos la interfaz <code>Vendible</code>, y a partir de allí creamos la abstracción <code>Bebida</code>, de la cual extiende el <code>Cafe</code>.</p>
+                </div>
+                <div class="step">
+                    <b>El escenario del cambio:</b> Imagina que la cafetería tiene un nuevo menú e introduce emparedados o postres. En un mal diseño, tendríamos que ir a `Pedido` y meter condicionales: <i>si es café suma X, si es sándwich suma Y</i>.
+                </div>
+                <div class="step">
+                    <b>La extensión (sin modificación):</b>
+                    <pre><code>public class Postre implements Vendible {
+    private String nombre;
+    private BigDecimal precio;
+    
+    // ... Constructor y validaciones ...
+
+    @Override
+    public String nombre() { return this.nombre; }
+
+    @Override
+    public BigDecimal precioBase() { return this.precio; }
+}</code></pre>
+                    <p>Podemos pasar directamente este nuevo objeto <code>Postre</code> a un <code>ItemPedido</code>. ¡Todo funcionará perfectamente sin modificar en lo absoluto la clase del pedido!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="lsp">
+            <h2><span class="solid-letter">L</span>iskov Substitution Principle</h2>
+            <h3>Principio de Sustitución de Liskov</h3>
+            <p>
+                <strong>Definición:</strong> Los objetos de una clase derivada / implementación deben poder reemplazar a los objetos de la clase base / interfaz, sin que la aplicación falle o pierda coherencia.
+            </p>
+            
+            <div class="sequence">
+                <div class="step">
+                    <b>Cómo lo aplicamos en la Cafetería:</b>
+                    <p>En el ejercicio de composición creamos distintas formas de guardar un pedido:</p>
+                    <pre><code>RepositorioPedidos memoria = new RepositorioPedidosMemoria();
+RepositorioPedidos archivo = new RepositorioPedidosArchivo(Path.of("pedidos.txt"));
+
+// Ambos repositorios son 100% compatibles con ServicioPedidos
+ServicioPedidos servMemoria = new ServicioPedidos(memoria);
+ServicioPedidos servArchivo = new ServicioPedidos(archivo);</code></pre>
+                </div>
+                <div class="step">
+                    <b>Beneficio obtenido:</b> El <code>ServicioPedidos</code> confía ciegamente en que invocar al método <code>guardar(pedido)</code> insertará exitosamente el dato, lanzará las excepciones estandarizadas que apliquen o hará su trabajo de manera consistente. Da igual si el sistema escribe en una base de datos MySQL, un archivo de texto plano o en RAM. Todo el programa funciona correctamente.
+                </div>
+            </div>
+            
+            <div class="note">
+                Una violación a este principio ocurre, por ejemplo, si creáramos una clase `RepositorioPedidosLectura` que extienda la interfaz original, pero su método `guardar` lance una excepción inmanejable porque "no puede guardar, solo lee". El sistema se colapsaría sin previo aviso para el servicio de pedidos.
+            </div>
+        </section>
+
+        <section class="section" id="isp">
+            <h2><span class="solid-letter">I</span>nterface Segregation Principle</h2>
+            <h3>Principio de Segregación de Interfaces</h3>
+            <p>
+                <strong>Definición:</strong> Los clientes no deben estar obligados a depender de interfaces o métodos que no utilizan. Es mejor tener muchas interfaces pequeñas y especializadas.
+            </p>
+            
+            <div class="sequence">
+                <div class="step">
+                    <b>Cómo lo aplicamos en la Cafetería:</b>
+                    <p>Fíjate nuevamente en nuestra interfaz base para todo lo que puede facturarse:</p>
+                    <pre><code>public interface Vendible {
+    String nombre();
+    BigDecimal precioBase();
+}</code></pre>
+                </div>
+                <div class="step">
+                    <b>¿Por qué es correcto?</b>
+                    Podríamos haber creado una gran interfaz llamada <code>OperacionesProducto</code> y asignarle métodos como: <code>precioBase()</code>, <code>esVegano()</code>, <code>temperaturaIdeal()</code>, <code>gramaje()</code>.
+                    <br><br>
+                    Si hiciéramos eso, un objeto como <code>TazaPersonalizada</code> que vendamos en la tienda estaría <b>obligado</b> a implementar métodos absurdos como <code>esVegano()</code> o <code>temperaturaIdeal()</code> devolviendo un <i>null</i> u omitiendo los datos. Al mantener nuestra interfaz simple y precisa, los elementos de sistema exponen únicamente los métodos que aplican globalmente.
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="dip">
+            <h2><span class="solid-letter">D</span>ependency Inversion Principle</h2>
+            <h3>Principio de Inversión de Dependencias</h3>
+            <p>
+                <strong>Definición:</strong> Los módulos de alto nivel (la lógica estricta de negocio) no deben depender de los módulos de bajo nivel (librerías, motores de bases de datos, APIs de red). Ambos deben depender de abstracciones (interfaces).
+            </p>
+            
+            <div class="sequence">
+                <div class="step">
+                    <b>Cómo lo aplicamos en la Cafetería:</b>
+                    <p>Este es el principio detrás de la "Inyección de Dependencias" que trabajamos detalladamente.</p>
+                    <pre><code>public class ServicioPedidos {
+    // ⚠️ NO HACER ESTO ⚠️
+    // private RepositorioPedidosMySQL repo = new RepositorioPedidosMySQL();
+
+    // ✅ Diseño correcto ✅
+    private final RepositorioPedidos repositorio;
+
+    public ServicioPedidos(RepositorioPedidos repositorio) {
+        this.repositorio = repositorio;
+    }
+}</code></pre>
+                </div>
+                <div class="step">
+                    <b>Explicación final:</b>
+                    El <code>ServicioPedidos</code> pertenece al "alto nivel": dicta cómo la cafetería opera en la vida real. Una base de datos MySQL pertenece al "bajo nivel": es un detalle técnico. En vez de que el negocio dictamine la herramienta técnica usando <i>"new BaseDeDatos"</i>, el servicio declara mediante una interfaz abstracta: <i>"Necesito un lugar para guardar pedidos con estas reglas"</i>, y cualquier tecnología de entrada deberá amoldarse a ese requerimiento (inversión de la dependencia).
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>Nota: Los principios SOLID no son "trucos" del lenguaje, son guías de diseño arquitectónico orientadas siempre a favorecer la estabilidad.</p>
+        </footer>
+    </main>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Composicion en Java</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink-900: #1a1f36;
+            --ink-700: #394060;
+            --sea-600: #0c7a7f;
+            --sea-500: #13a3aa;
+            --sun-500: #f5a524;
+            --paper: #f8f6f1;
+            --card: #fffef9;
+            --line: #ddd8ca;
+            --mono: "IBM Plex Mono", monospace;
+            --sans: "Sora", sans-serif;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --shadow-soft: 0 20px 45px -30px rgba(26, 31, 54, 0.45);
+            --shadow-card: 0 16px 30px -26px rgba(18, 30, 58, 0.5);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: var(--sans);
+            color: var(--ink-700);
+            background:
+                radial-gradient(circle at 90% 10%, rgba(19, 163, 170, 0.18), transparent 28%),
+                radial-gradient(circle at 10% 12%, rgba(245, 165, 36, 0.14), transparent 24%),
+                linear-gradient(180deg, #fefcf7 0%, var(--paper) 100%);
+            line-height: 1.75;
+        }
+
+        .wrapper {
+            width: min(1120px, calc(100% - 32px));
+            margin: 28px auto 60px;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 44px;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, #15233f 0%, #244678 52%, #1e6980 100%);
+            color: #eef3ff;
+            box-shadow: var(--shadow-soft);
+            animation: rise 0.65s ease-out;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            right: -60px;
+            top: -52px;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: rgba(245, 165, 36, 0.2);
+            filter: blur(4px);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 3vw, 2.7rem);
+            letter-spacing: -0.03em;
+            color: #ffffff;
+        }
+
+        .hero p {
+            margin: 14px 0 0;
+            max-width: 760px;
+            color: #dce7ff;
+        }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .pill {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #f7fbff;
+            background: rgba(255, 255, 255, 0.11);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .section {
+            margin-top: 22px;
+            padding: 30px;
+            border-radius: var(--radius-lg);
+            background: var(--card);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-card);
+            animation: rise 0.75s ease both;
+        }
+
+        h2 {
+            margin: 0 0 14px;
+            color: var(--ink-900);
+            font-size: clamp(1.35rem, 2.2vw, 2rem);
+            letter-spacing: -0.02em;
+        }
+
+        h3 {
+            margin: 28px 0 10px;
+            color: #164e63;
+            font-size: 1.2rem;
+        }
+
+        p { margin: 10px 0; }
+
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .concept {
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            background: #fffefa;
+        }
+
+        .concept h4 {
+            margin: 0 0 8px;
+            color: var(--ink-900);
+        }
+
+        .key-points {
+            margin: 12px 0 2px;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .key-points li {
+            margin: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .key-points li::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--sea-500);
+            position: absolute;
+            top: 10px;
+            left: 0;
+            box-shadow: 0 0 0 4px rgba(19, 163, 170, 0.18);
+        }
+
+        .sequence {
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            background: #fcfbf6;
+            padding: 18px;
+            margin-top: 14px;
+        }
+
+        .step {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed #cbc4b5;
+        }
+
+        .step:first-child {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: 0;
+        }
+
+        .step b { color: var(--ink-900); }
+
+        .note {
+            margin: 14px 0;
+            border-left: 4px solid var(--sun-500);
+            background: #fff9ec;
+            padding: 12px 14px;
+            border-radius: 8px;
+            color: #74510e;
+        }
+
+        pre {
+            margin: 12px 0 0;
+            background: #1f2430;
+            color: #f4f7ff;
+            border-radius: 10px;
+            padding: 16px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            border: 1px solid #384057;
+            font-family: var(--mono);
+        }
+
+        code { font-family: var(--mono); }
+
+        .exercise-list {
+            margin-top: 12px;
+            padding-left: 0;
+            list-style: none;
+            counter-reset: task;
+        }
+
+        .exercise-list li {
+            counter-increment: task;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 48px;
+        }
+
+        .exercise-list li::before {
+            content: counter(task);
+            position: absolute;
+            left: 14px;
+            top: 14px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--sea-600);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 16px;
+            color: #53607f;
+            font-size: 0.88rem;
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 760px) {
+            .wrapper {
+                width: calc(100% - 20px);
+                margin-top: 16px;
+            }
+
+            .hero,
+            .section { padding: 20px; }
+
+            pre { font-size: 0.82rem; }
+        }
+    </style>
+</head>
+<body>
+    <main class="wrapper">
+        <header class="hero">
+            <h1>Composicion en Java</h1>
+            <p>
+                Continuacion del caso de cafeteria: ahora nos enfocamos en Composicion (has-a)
+                para desacoplar reglas de negocio y facilitar cambios sin romper el sistema.
+            </p>
+            <div class="meta">
+                <span class="pill">Lenguaje: Java 17+</span>
+                <span class="pill">Tema: Composicion + Inyeccion</span>
+            </div>
+        </header>
+
+        <section class="section" id="concepto">
+            <h2>Que es Composicion</h2>
+            <p>
+                Composicion significa construir una clase usando otras clases como colaboradores.
+                Es una relacion <strong>has-a</strong> (tiene-un), no una relacion <strong>es-un</strong>.
+            </p>
+
+            <div class="concept-grid">
+                <article class="concept">
+                    <h4>Herencia (es-un)</h4>
+                    <p>Se usa cuando existe una jerarquia natural de tipo. Ejemplo: Cafe es una Bebida.</p>
+                </article>
+                <article class="concept">
+                    <h4>Composicion (tiene-un)</h4>
+                    <p>Se usa cuando un objeto necesita otro para cumplir su tarea. Ejemplo: ServicioPedidos tiene un RepositorioPedidos.</p>
+                </article>
+                <article class="concept">
+                    <h4>Beneficio</h4>
+                    <p>Permite cambiar piezas sin tocar la logica principal, reduciendo acoplamiento.</p>
+                </article>
+                <article class="concept">
+                    <h4>Riesgo evitado</h4>
+                    <p>Evita jerarquias forzadas y largas cadenas de herencia dificiles de mantener.</p>
+                </article>
+            </div>
+
+            <div class="note">
+                Regla practica: primero intenta composicion. Usa herencia solo cuando la relacion es-un sea realmente natural.
+            </div>
+        </section>
+
+        <section class="section" id="flujo">
+            <h2>Flujo Consecutivo (mismo ejemplo de cafeteria)</h2>
+            <p>
+                Partimos del proyecto clasico: el servicio calcula y registra pedidos, pero ahora
+                queremos mostrar como combinar descuentos y cambiar repositorio sin reescribir el servicio.
+            </p>
+
+            <div class="sequence">
+                <div class="step">
+                    <b>Paso A - Composicion en Servicio:</b> ServicioPedidos recibe un RepositorioPedidos por constructor.
+                    <pre><code>public class ServicioPedidos {
+    private final RepositorioPedidos repositorio;
+
+    public ServicioPedidos(RepositorioPedidos repositorio) {
+        this.repositorio = repositorio;
+    }
+}</code></pre>
+                </div>
+
+                <div class="step">
+                    <b>Paso B - Intercambio de adaptadores:</b> el mismo servicio funciona con memoria o archivo.
+                    <pre><code>RepositorioPedidos memoria = new RepositorioPedidosMemoria();
+RepositorioPedidos archivo = new RepositorioPedidosArchivo(Path.of("data", "pedidos.txt"));
+
+ServicioPedidos s1 = new ServicioPedidos(memoria);
+ServicioPedidos s2 = new ServicioPedidos(archivo);</code></pre>
+                </div>
+
+                <div class="step">
+                    <b>Paso C - Composicion de reglas:</b> el servicio toma subtotal de Pedido y aplica descuento del Cliente.
+                    <pre><code>public BigDecimal calcularTotalFinal(Pedido pedido) {
+    BigDecimal subtotal = pedido.calcularTotal();
+    BigDecimal descuento = pedido.cliente().porcentajeDescuento();
+    return subtotal.multiply(BigDecimal.ONE.subtract(descuento));
+}</code></pre>
+                </div>
+
+                <div class="step">
+                    <b>Paso D - Polimorfismo dentro de composicion:</b> ClienteRegular y ClientePremium cambian el descuento sin tocar servicio.
+                    <pre><code>Cliente regular = new ClienteRegular("Ana", "ana@correo.com");
+Cliente premium = new ClientePremium("Carlos", "carlos@correo.com");</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="cuando-usar">
+            <h2>Cuando usar Composicion</h2>
+            <ul class="key-points">
+                <li>Cuando una clase necesita una herramienta externa para cumplir su caso de uso.</li>
+                <li>Cuando quieres poder cambiar una implementacion sin tocar logica central.</li>
+                <li>Cuando hay reglas que cambian frecuentemente (descuentos, impuestos, notificaciones).</li>
+                <li>Cuando herencia se siente forzada o artificial.</li>
+            </ul>
+
+            <h3>Senales de mala decision</h3>
+            <ul class="key-points">
+                <li>Demasiadas subclases solo para cambiar un detalle pequeno.</li>
+                <li>Muchos if/else por tipo dentro del servicio.</li>
+                <li>Necesidad de modificar clases estables cada vez que aparece una variante nueva.</li>
+            </ul>
+        </section>
+
+        <section class="section" id="mini-reto">
+            <h2>Mini Reto de Consolidacion (45-60 min)</h2>
+            <p>Aplica composicion en el mismo proyecto clasico con estos ejercicios.</p>
+            <ol class="exercise-list">
+                <li>
+                    <strong>Separar calculo de descuento en una estrategia.</strong>
+                    Crea interfaz <code>EstrategiaDescuento</code> y dos implementaciones.
+                    Inyecta la estrategia en <code>ServicioPedidos</code>.
+                </li>
+                <li>
+                    <strong>Agregar notificacion despues de registrar pedido.</strong>
+                    Crea interfaz <code>Notificador</code> y una implementacion de consola.
+                    ServicioPedidos debe notificar sin conocer detalles de envio.
+                </li>
+                <li>
+                    <strong>Cambiar de repositorio sin tocar ServicioPedidos.</strong>
+                    Ejecuta la misma demo con <code>RepositorioPedidosMemoria</code> y
+                    <code>RepositorioPedidosArchivo</code>, comparando resultado.
+                </li>
+            </ol>
+        </section>
+
+        <footer>
+            <p>Meta de este modulo: disenar sistemas intercambiables usando composicion como base.</p>
+        </footer>
+    </main>
+</body>
+</html>
